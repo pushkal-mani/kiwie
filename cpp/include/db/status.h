@@ -53,4 +53,6 @@ private:
   Error error_;
 };
 
+using Status = Result<void>;
+
 }  // namespace db
