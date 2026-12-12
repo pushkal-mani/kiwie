@@ -87,8 +87,7 @@ in exactly the committed order. A local counter would drift across
 replicas and cause divergent reads.
 
 **`uint8_t` underlying type on `ValueType`.** 1 byte on disk; matches the
-WAL payload layout (§6.6.1 of `Project DB.md`). Do not change to `int` —
-it grows every SSTable entry by 3 bytes.
+WAL payload layout.
 
 **`0x01`/`0x02` not `0`/`1`.** `0x00` is the zeroed-memory value. Making
 it invalid means a truncated record or uninitialized buffer is detected as
