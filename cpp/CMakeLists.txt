@@ -27,6 +27,12 @@ add_executable(internal_key_test tests/internal_key_test.cpp)
 target_link_libraries(internal_key_test PRIVATE db_internal_key GTest::gtest_main)
 add_test(NAME internal_key_test COMMAND internal_key_test)
 
+target_sources(db_internal_key PRIVATE src/crc32c.cpp)
+
+add_executable(crc32c_test tests/crc32c_test.cpp)
+target_link_libraries(crc32c_test PRIVATE db_internal_key GTest::gtest_main)
+add_test(NAME crc32c_test COMMAND crc32c_test)
+
 # Clang 21+ warns about char8_t → char32_t implicit conversion inside
 # gtest-printers.h. It is a benign internal warning; suppress it for the
 # gtest targets only, not for our code.
