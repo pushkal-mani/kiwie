@@ -17,25 +17,29 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-# Library: internal_key.cpp
-add_library(db_internal_key src/internal_key.cpp)
-target_include_directories(db_internal_key PUBLIC include)
+# Library: all C++ storage code
+add_library(db_storage
+  src/internal_key.cpp
+  src/crc32c.cpp
+  src/wal.cpp
+)
+target_include_directories(db_storage PUBLIC include)
 
-# Test executable
 enable_testing()
-add_executable(internal_key_test tests/internal_key_test.cpp)
-target_link_libraries(internal_key_test PRIVATE db_internal_key GTest::gtest_main)
-add_test(NAME internal_key_test COMMAND internal_key_test)
 
-target_sources(db_internal_key PRIVATE src/crc32c.cpp)
+function(db_add_test name)
+  add_executable(${name} tests/${name}.cpp)
+  target_link_libraries(${name} PRIVATE db_storage GTest::gtest_main)
+  add_test(NAME ${name} COMMAND ${name})
+endfunction()
 
-add_executable(crc32c_test tests/crc32c_test.cpp)
-target_link_libraries(crc32c_test PRIVATE db_internal_key GTest::gtest_main)
-add_test(NAME crc32c_test COMMAND crc32c_test)
+db_add_test(internal_key_test)
+db_add_test(crc32c_test)
+db_add_test(wal_test)
+
 
 # Clang 21+ warns about char8_t → char32_t implicit conversion inside
-# gtest-printers.h. It is a benign internal warning; suppress it for the
-# gtest targets only, not for our code.
+# gtest-printers.h. Suppress only for gtest targets, not our code.
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   target_compile_options(gtest PRIVATE -Wno-character-conversion)
   target_compile_options(gtest_main PRIVATE -Wno-character-conversion)
